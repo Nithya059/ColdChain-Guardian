@@ -1,0 +1,47 @@
+{
+  "project": "ColdChain Guardian",
+  "release_version": "0.2.2-critical-acceptance-tooling",
+  "build_date": "2026-11-29",
+  "source_basis": "coldchain-guardian-agent-build.zip plus engineering changes documented in FINAL_RELEASE_REPORT.md",
+  "scope": {
+    "sms": false,
+    "whatsapp": false,
+    "voice_priority": "high"
+  },
+  "test_summary": {
+    "pytest_passed": 61,
+    "pytest_failed": 0,
+    "pytest_skipped": 0,
+    "javascript_syntax": "passed",
+    "python_compile": "passed",
+    "alembic_fresh_sqlite_migration": "passed",
+    "legacy_database_adoption_smoke_test": "passed",
+    "production_weak_secret_guard": "passed",
+    "docker_compose_yaml_parse": "passed",
+    "browser_e2e": "blocked_by_environment_chromium_policy",
+    "docker_postgresql": "not_executed_docker_cli_unavailable",
+    "voice_microphone_acceptance": "not_executed_device_and_browser_required",
+    "live_provider_integrations": "not_executed_credentials_and_provider_events_required",
+    "historical_dataset_full_replay": "not_executed_network_and_verified_timezone_map_required",
+    "historical_downloader_normalization_mock": "passed",
+    "six_shipment_replay_fixture": "passed_12_readings_6_incidents_local_api",
+    "gps_signed_webhook_local_roundtrip": "passed_synthetic_test_point",
+    "voice_acceptance_page": "served_http_200_js_syntax_passed",
+    "tive_live_account": "blocked_credentials_not_configured",
+    "gps_real_fleet_provider": "not_verified_provider_not_supplied",
+    "google_routes_live": "blocked_api_key_project_billing_not_configured",
+    "voice_real_speaker_acceptance": "pending_real_device_and_speakers",
+    "historical_full_dataset_download_replay": "pending_outbound_network_blocked",
+    "tive_temperature_plus_gps_receiver_fixture": "passed_synthetic_location_fields"
+  },
+  "production_readiness": "NO-GO",
+  "external_integrations_live_verified": [],
+  "known_external_requirements": [
+    "Tive API credentials and account ID, configured public HTTPS webhook with signature secret, real tracker shipment mapping and a real tracker event including a location fix",
+    "Google Routes API key, enabled API, billing and approved test coordinates",
+    "real browser/device microphone and consenting English, Hindi and Kannada speaker acceptance",
+    "internet-enabled full six-shipment dataset download and replay; relative replay timestamps preserve elapsed intervals only",
+    "Docker Desktop local build, PostgreSQL migration/persistence/restart acceptance via scripts/verify-docker.ps1",
+    "staging cloud environment, DNS, TLS, backup and monitoring acceptance"
+  ]
+}

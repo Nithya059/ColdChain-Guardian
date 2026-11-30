@@ -1,0 +1,20 @@
+# Local credentials and data
+.env
+.env.*
+LOCAL_LOGIN.txt
+*.db
+*.sqlite
+*.sqlite3
+# Python caches and virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# VCS and editor state
+.git/
+.vscode/
+.idea/
+# Test output
+.coverage
+htmlcov/

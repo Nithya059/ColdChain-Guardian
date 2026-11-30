@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ColdChain Guardian — Voice Acceptance</title>
+<style>
+:root{font-family:system-ui,Arial;color:#172033;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}.top{background:#10243d;color:white;padding:18px 5%}.wrap{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:white;border:1px solid #e1e7ef;border-radius:12px;padding:18px;margin:14px 0}button,select,textarea,input{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;width:100%;margin:5px 0}button{background:#1263a6;color:white;border:0;font-weight:600;cursor:pointer}.secondary{background:#e8f0f8;color:#12334e}.row{display:flex;gap:8px}.row>*{flex:1}.muted{color:#68758a;font-size:13px}.status{padding:10px;background:#fff6df;border-radius:8px}.transcript{min-height:90px}.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.checks label{font-size:14px}@media(max-width:650px){.row,.checks{display:block}}
+</style></head><body><header class="top"><b>❄ ColdChain Guardian — Real Voice Acceptance</b></header><main class="wrap">
+<div class="panel"><h2>Purpose and safety</h2><p>This page checks browser microphone access, speech recognition, language availability and spoken playback for English (India), Hindi (India) and Kannada (India). It does not upload or store audio. The tester must compare the transcript with what was actually spoken. Use this test while stationary; never operate the screen while driving.</p><p class="muted">A browser API being available does not prove that a language model or voice is installed, that network recognition works, or that the result is accurate enough for operational use.</p><div id="capability" class="status" aria-live="polite">Checking browser capabilities…</div></div>
+<div id="tests"></div>
+<div class="panel"><h2>Acceptance decision</h2><p>Mark each language as PASS only when a real speaker reads the phrase naturally, the transcript preserves the intended meaning, and playback is understandable to a second listener.</p><label><input id="stationary" type="checkbox" style="width:auto"> Test was performed while stationary and with the speaker's consent</label><label><input id="privacy" type="checkbox" style="width:auto"> No audio recording was retained or uploaded by this test page</label><textarea id="notes" placeholder="Device, browser version, microphone, accent/noise conditions, issues observed"></textarea><button onclick="exportReport()">Export voice acceptance report (JSON)</button><p id="reportStatus" class="muted" aria-live="polite"></p></div>
+</main><script>
+const cases=[
+ {id:'en-IN',name:'English (India)',phrase:'The refrigerated truck door was open for ten minutes. I have closed it now.'},
+ {id:'hi-IN',name:'Hindi (India)',phrase:'रेफ्रिजरेटेड ट्रक का दरवाज़ा दस मिनट तक खुला था। मैंने अब उसे बंद कर दिया है।'},
+ {id:'kn-IN',name:'Kannada (India)',phrase:'ರೆಫ್ರಿಜರೇಟೆಡ್ ಟ್ರಕ್ ಬಾಗಿಲು ಹತ್ತು ನಿಮಿಷ ತೆರೆದಿತ್ತು. ಈಗ ಅದನ್ನು ಮುಚ್ಚಿದ್ದೇನೆ.'}
+];
+const results={}; const root=document.getElementById('tests');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const synth=window.speechSynthesis;
+document.getElementById('capability').textContent=`Speech recognition: ${SR?'available in this browser':'not available'} · Speech synthesis: ${synth?'available':'not available'} · Secure context: ${window.isSecureContext?'yes':'no'} · Microphone API: ${navigator.mediaDevices?.getUserMedia?'available':'not available'}`;
+function setStatus(id,msg){const e=document.getElementById(id+'-status');if(e)e.textContent=msg}
+function stop(id){const x=results[id];if(x?.recognition){try{x.recognition.stop()}catch(e){}}}
+function listen(id){if(!SR){setStatus(id,'Speech recognition is not supported.');return}stop(id);const rec=new SR();results[id]={...(results[id]||{}),recognition:rec,finalText:results[id]?.finalText||''};rec.lang=id;rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;rec.onstart=()=>setStatus(id,'Listening… read the displayed phrase at a natural pace.');rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const phrase=e.results[i][0].transcript;if(e.results[i].isFinal)results[id].finalText=(results[id].finalText+' '+phrase).trim();else interim+=' '+phrase;}document.getElementById(id+'-transcript').value=(results[id].finalText+' '+interim).trim()};rec.onerror=e=>setStatus(id,'Recognition error: '+e.error+'. Check microphone permission, network and browser language support.');rec.onend=()=>{results[id].recognition=null;setStatus(id,'Capture ended. Compare the transcript with the phrase; correct nothing before scoring the raw result.')};try{rec.start()}catch(e){setStatus(id,'Could not start: '+e.message)}}
+
+function speak(id) {
+    if (!synth) {
+        setStatus(id, 'Speech synthesis is unavailable.');
+        return;
+    }
+
+    const testCase = cases.find(x => x.id === id);
+    if (!testCase) return;
+
+    synth.cancel();
+
+    const voices = synth.getVoices();
+    const voice = voices.find(
+        v => v.lang.toLowerCase() === id.toLowerCase()
+    );
+
+    const utterance = new SpeechSynthesisUtterance(testCase.phrase);
+
+    utterance.lang = id;
+    utterance.rate = 0.85;
+    utterance.volume = 1;
+
+    // Use the browser's default voice for this diagnostic test.
+    utterance.voice = null;
+
+    utterance.onstart = () => {
+        setStatus(id, 'Speech started using ' +
+            (voice ? voice.name : 'browser default voice'));
+    };
+
+    utterance.onend = () => {
+        setStatus(id, 'Playback finished. Confirm that you actually heard the phrase.');
+    };
+
+    utterance.onerror = (event) => {
+        setStatus(id, 'Playback error: ' + event.error);
+    };
+
+    setTimeout(() => {
+        synth.speak(utterance);
+    }, 300);
+}
+
+for(const c of cases){const d=document.createElement('section');d.className='panel';d.innerHTML=`<h2>${c.name}</h2><p><b>Read this exact test phrase:</b></p><p lang="${c.id}">${c.phrase}</p><div class="row"><button onclick="listen('${c.id}')">Start microphone test</button><button class="secondary" onclick="stop('${c.id}')">Stop</button><button class="secondary" onclick="speak('${c.id}')">Play voice output</button></div><label>Recognized transcript</label><textarea id="${c.id}-transcript" class="transcript" placeholder="The recognized words will appear here"></textarea><p id="${c.id}-status" class="status" aria-live="polite">Not tested yet.</p><div class="checks"><label><input type="checkbox" id="${c.id}-recognition" style="width:auto"> Recognition meaning correct</label><label><input type="checkbox" id="${c.id}-playback" style="width:auto"> Playback understandable</label><label><input type="checkbox" id="${c.id}-speaker" style="width:auto"> Real speaker acceptance passed</label></div></section>`;root.appendChild(d)}
+function exportReport(){const report={application:'ColdChain Guardian',test:'real_device_voice_acceptance',created_at:new Date().toISOString(),browser:navigator.userAgent,secure_context:window.isSecureContext,recognition_supported:!!SR,synthesis_supported:!!synth,stationary:document.getElementById('stationary').checked,privacy_confirmed:document.getElementById('privacy').checked,notes:document.getElementById('notes').value,languages:cases.map(c=>({locale:c.id,phrase:c.phrase,recognized_transcript:document.getElementById(c.id+'-transcript').value,recognition_meaning_correct:document.getElementById(c.id+'-recognition').checked,playback_understandable:document.getElementById(c.id+'-playback').checked,real_speaker_acceptance_passed:document.getElementById(c.id+'-speaker').checked})),overall_pass:document.getElementById('stationary').checked&&document.getElementById('privacy').checked&&cases.every(c=>document.getElementById(c.id+'-recognition').checked&&document.getElementById(c.id+'-playback').checked&&document.getElementById(c.id+'-speaker').checked)};const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='coldchain-voice-acceptance.json';a.click();URL.revokeObjectURL(a.href);document.getElementById('reportStatus').textContent=report.overall_pass?'All three language checks marked PASS.':'Report exported; one or more required acceptance checks are incomplete or failed.'}
+</script></body></html>

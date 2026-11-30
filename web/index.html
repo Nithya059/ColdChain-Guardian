@@ -1,0 +1,692 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ColdChain Guardian</title>
+
+<style>
+:root {
+    font-family: Inter, system-ui, Arial, sans-serif;
+    color: #172033;
+    background: #f4f7fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.top {
+    background: #10243d;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.top b {
+    font-size: 20px;
+}
+
+.wrap {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 18px;
+}
+
+.muted {
+    color: #68758a;
+    font-size: 13px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.stat,
+.panel {
+    background: white;
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 5px;
+}
+
+.cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+input,
+select,
+button,
+textarea {
+    font: inherit;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    width: 100%;
+    margin: 5px 0;
+}
+
+button {
+    background: #1263a6;
+    color: white;
+    border: 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+button.secondary {
+    background: #e8f0f8;
+    color: #12334e;
+}
+
+button.danger {
+    background: #a52d36;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.row > * {
+    flex: 1;
+}
+
+.item {
+    border: 1px solid #e4eaf1;
+    padding: 12px;
+    border-radius: 9px;
+    margin: 8px 0;
+}
+
+.pill {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #fff1d6;
+    color: #805400;
+    font-size: 12px;
+}
+
+.good {
+    background: #e0f5e9;
+    color: #14653a;
+}
+
+.hidden {
+    display: none !important;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+}
+
+td,
+th {
+    text-align: left;
+    padding: 9px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+h2 {
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.tabs button {
+    width: auto;
+    padding: 12px 15px;
+    background: #e8f0f8;
+    color: #12334e;
+    border: 1px solid transparent;
+    transition: background .2s ease, color .2s ease;
+}
+
+/* Selected navigation button */
+.tabs button.active-tab {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #1d4ed8 !important;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, .25);
+}
+
+.tabs button:hover:not(.active-tab) {
+    background: #d5e6fa;
+    color: #12334e;
+}
+
+.tabs button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.notice {
+    padding: 10px;
+    background: #fff6df;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.error {
+    color: #a52d36;
+}
+
+.success {
+    color: #14653a;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #e1e7ef;
+    margin: 18px 0;
+}
+
+.voice-link {
+    align-self: center;
+    color: #1263a6;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media(max-width: 750px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cols {
+        grid-template-columns: 1fr;
+    }
+
+    .top {
+        padding: 14px;
+        flex-wrap: wrap;
+    }
+
+    .tabs {
+        gap: 6px;
+    }
+
+    .tabs button {
+        flex: 1 1 auto;
+    }
+
+    .voice-link {
+        padding: 10px;
+    }
+}
+
+@media(max-width: 420px) {
+    .grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .row {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="top">
+    <b>❄ ColdChain Guardian</b>
+    <span id="userlabel">Evidence-linked cold-chain operations</span>
+</header>
+
+<main class="wrap">
+
+<section id="login" class="panel" style="max-width:420px;margin:50px auto">
+
+    <h2>Sign in to control room</h2>
+
+    <p class="muted">
+        Use your deployment administrator credentials.
+    </p>
+
+    <input
+        id="email"
+        value="admin@coldchain.local"
+        placeholder="Email"
+    >
+
+    <input
+        id="password"
+        type="password"
+        placeholder="Password"
+    >
+
+    <button onclick="login()">Sign in</button>
+
+    <p id="loginmsg" class="error"></p>
+
+    <p class="muted">
+        Change the default password before exposing this service publicly.
+    </p>
+
+</section>
+
+<section id="app" class="hidden">
+
+    <div class="grid">
+
+        <div class="stat">
+            Shipments
+            <strong id="sCount">0</strong>
+        </div>
+
+        <div class="stat">
+            Incidents
+            <strong id="iCount">0</strong>
+        </div>
+
+        <div class="stat">
+            Open incidents
+            <strong id="oCount">0</strong>
+        </div>
+
+        <div class="stat">
+            Readings
+            <strong id="rCount">0</strong>
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <nav class="tabs" aria-label="Main navigation">
+
+        <button
+            type="button"
+            class="active-tab"
+            data-view="overview"
+            onclick="show('overview')">
+            Overview
+        </button>
+
+        <button
+            type="button"
+            data-view="shipments"
+            onclick="show('shipments')">
+            Shipments & readings
+        </button>
+
+        <button
+            type="button"
+            data-view="incidents"
+            onclick="show('incidents')">
+            Incident control room
+        </button>
+
+        <button
+            type="button"
+            data-view="agent"
+            onclick="show('agent')">
+            Autonomous agent
+        </button>
+
+        <button
+            type="button"
+            data-view="audit"
+            onclick="show('audit')">
+            Audit log
+        </button>
+
+        <a
+            class="voice-link"
+            href="/static/voice-acceptance.html"
+            target="_blank"
+            rel="noopener">
+            Voice acceptance test ↗
+        </a>
+
+        <button
+            type="button"
+            class="secondary"
+            onclick="logout()">
+            Sign out
+        </button>
+
+    </nav>
+
+    <!-- Overview -->
+    <div id="overview" class="view">
+
+        <div class="panel">
+
+            <h2>Operational status</h2>
+
+            <p class="notice">
+                Data integrity rule: a reading is only labelled live
+                when received from an authenticated external feed.
+                CSV imports and operator measurements retain their
+                source labels. No synthetic live readings are generated.
+            </p>
+
+            <div id="overviewInc"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Shipments -->
+    <div id="shipments" class="view hidden">
+
+        <div class="cols">
+
+            <div class="panel">
+
+                <h2>Create shipment</h2>
+
+                <input id="code" placeholder="Shipment code">
+
+                <input id="product" placeholder="Product / commodity">
+
+                <input id="driver" placeholder="Driver name">
+
+                <input id="vehicle" placeholder="Vehicle identifier">
+
+                <div class="row">
+
+                    <input
+                        id="min"
+                        type="number"
+                        value="0"
+                        placeholder="Minimum °C">
+
+                    <input
+                        id="max"
+                        type="number"
+                        value="4"
+                        placeholder="Maximum °C">
+
+                </div>
+
+                <input
+                    id="breach"
+                    type="number"
+                    value="600"
+                    placeholder="Breach duration in seconds">
+
+                <input
+                    id="sensor"
+                    placeholder="Sensor/device ID (optional)">
+
+                <input
+                    id="providerShipment"
+                    placeholder="Tive ShipmentId (optional; exact provider ID)">
+
+                <button onclick="createShipment()">
+                    Create shipment
+                </button>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Import genuine historical readings</h2>
+
+                <p class="muted">
+                    CSV columns required: temperature_c, observed_at.
+                    Optional: device_id, external_id.
+                    Keep the original source and timestamps.
+                </p>
+
+                <select id="importShipment"></select>
+
+                <input
+                    id="csv"
+                    type="file"
+                    accept=".csv,text/csv">
+
+                <button onclick="uploadCSV()">
+                    Validate and import CSV
+                </button>
+
+                <div id="importResult" class="muted"></div>
+
+                <hr>
+
+                <h2>Record a measured temperature</h2>
+
+                <select id="manualShipment"></select>
+
+                <input
+                    id="manualTemp"
+                    type="number"
+                    step="0.01"
+                    placeholder="Measured temperature °C">
+
+                <input
+                    id="manualTime"
+                    type="datetime-local">
+
+                <input
+                    id="manualDevice"
+                    placeholder="Device / logger ID">
+
+                <button onclick="addManual()">
+                    Save measurement
+                </button>
+
+                <p class="muted">
+                    Only enter a value actually measured by an existing
+                    thermometer/logger. It will be labelled operator_manual.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Shipments</h2>
+
+            <div id="shipmentList"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Incidents -->
+    <div id="incidents" class="view hidden">
+
+        <div class="cols">
+
+            <div class="panel">
+
+                <h2>Incident queue</h2>
+
+                <div id="incidentList"></div>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Incident investigation</h2>
+
+                <div id="incidentDetail" class="muted">
+                    Select an incident.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Autonomous agent -->
+    <div id="agent" class="view hidden">
+
+        <div class="panel">
+
+            <h2>Autonomous agent runtime</h2>
+
+            <p class="muted">
+                A background worker processes durable incident jobs.
+                Recommendations are evidence-linked and remain pending
+                until an authorized human approves or rejects them.
+                No food-safety clearance or physical action is automated.
+            </p>
+
+            <div id="agentStatus"></div>
+
+            <button
+                class="secondary"
+                onclick="loadAgent()">
+                Refresh agent status
+            </button>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Evidence-linked recommendations</h2>
+
+            <div id="recommendationList"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Agent job history</h2>
+
+            <div id="agentJobs"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Notification delivery</h2>
+
+            <p class="muted">
+                Configure NOTIFICATION_WEBHOOK_URL to deliver incident
+                notifications to your operations endpoint.
+                Until configured, the system explicitly marks
+                notifications as blocked.
+            </p>
+
+            <div id="agentNotifications"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Audit -->
+    <div id="audit" class="view hidden">
+
+        <div class="panel">
+
+            <h2>Audit history</h2>
+
+            <div id="auditList"></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+<script src="/static/app.js"></script>
+
+<script>
+/*
+ * Independent navigation highlight.
+ * This updates the selected button when it is clicked.
+ * It does not replace the existing show() function.
+ */
+
+(function () {
+
+    const navButtons = document.querySelectorAll(
+        '.tabs button[data-view]'
+    );
+
+    function setActiveTab(viewId) {
+
+        navButtons.forEach(function (button) {
+
+            const isActive = button.dataset.view === viewId;
+
+            button.classList.toggle('active-tab', isActive);
+
+            button.setAttribute(
+                'aria-current',
+                isActive ? 'page' : 'false'
+            );
+
+        });
+
+    }
+
+    navButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            setActiveTab(button.dataset.view);
+
+        });
+
+    });
+
+    // Initial selected tab
+    setActiveTab('overview');
+
+    // Keep highlight synchronized if show() is called elsewhere
+    const originalShow = window.show;
+
+    if (typeof originalShow === 'function') {
+
+        window.show = function (viewId) {
+
+            const result = originalShow.apply(this, arguments);
+
+            setActiveTab(viewId);
+
+            return result;
+
+        };
+
+    }
+
+})();
+</script>
+
+</body>
+</html>
